@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>butterDrive</title>
+<link rel="icon" href="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'&gt;&lt;text y='26' font-size='28'&gt;🧈&lt;/text&gt;&lt;/svg&gt;" />
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --border: #e8e6df;
+    --border-strong: #d8d5cb;
+    --text: #1c1b18;
+    --muted: #6b6862;
+    --accent: #d4a017;
+    --accent-soft: #fff6d6;
+    --danger: #b54a3a;
+    --row-hover: #f4f2eb;
+    --row-selected: #fff6d6;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text); background: var(--bg);
+  }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- AUTH SCREEN ---------- */
+  .auth-wrap {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  }
+  .auth-card {
+    width: 100%; max-width: 380px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; box-shadow: var(--shadow);
+  }
+  .auth-card h1 {
+    margin: 0 0 4px; font-size: 28px; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .auth-card .sub { color: var(--muted); margin: 0 0 24px; }
+  .auth-card label {
+    display: block; font-size: 12px; color: var(--muted);
+    margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .auth-card input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+    border-radius: 8px; font: inherit; background: var(--surface);
+  }
+  .auth-card input:focus { outline: none; border-color: var(--accent); }
+  .auth-card .row-btns { margin-top: 20px; display: flex; gap: 8px; }
+  .btn {
+    padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--text);
+  }
+  .btn:hover { background: var(--row-hover); }
+  .btn-primary {
+    background: var(--text); color: var(--surface); border-color: var(--text);
+    flex: 1;
+  }
+  .btn-primary:hover { background: #000; }
+  .btn-danger {
+    color: var(--danger); border-color: var(--danger);
+  }
+  .auth-toggle {
+    margin-top: 16px; text-align: center; color: var(--muted); font-size: 13px;
+  }
+  .auth-toggle a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .auth-error {
+    margin-top: 12px; padding: 8px 12px; border-radius: 6px;
+    background: #fff0ed; color: var(--danger); font-size: 13px;
+  }
+
+  /* ---------- APP SHELL ---------- */
+  .shell { display: grid; grid-template-rows: 56px 1fr; height: 100vh; }
+  .topbar {
+    display: flex; align-items: center; gap: 16px; padding: 0 20px;
+    border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px; font-weight: 600;
+    font-size: 17px; letter-spacing: -0.01em;
+  }
+  .brand span.dot { color: var(--accent); }
+  .topbar .spacer { flex: 1; }
+  .topbar .user-chip {
+    display: flex; align-items: center; gap: 8px; padding: 4px 10px;
+    border-radius: 999px; background: var(--row-hover); font-size: 13px;
+    color: var(--muted);
+  }
+  .topbar .user-chip strong { color: var(--text); font-weight: 500; }
+  .topbar .user-chip button {
+    background: transparent; border: 0; color: var(--muted); padding: 0 0 0 6px;
+    font-size: 13px;
+  }
+  .topbar .user-chip button:hover { color: var(--danger); }
+  .body {
+    display: grid; grid-template-columns: 240px 1fr; min-height: 0;
+  }
+  .sidebar {
+    border-right: 1px solid var(--border); padding: 16px;
+    overflow: auto; background: var(--surface);
+  }
+  .sidebar .group-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 8px 0 6px;
+  }
+  .sidebar .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text);
+    font-size: 14px;
+  }
+  .sidebar .nav-item:hover { background: var(--row-hover); }
+  .sidebar .nav-item.active { background: var(--accent-soft); color: #846006; }
+  .sidebar .usage-bar {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .sidebar .usage-bar .bar {
+    margin-top: 6px; height: 6px; background: var(--border);
+    border-radius: 999px; overflow: hidden;
+  }
+  .sidebar .usage-bar .fill { height: 100%; background: var(--accent); width: 0%; }
+
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: 8px; padding: 14px 24px;
+    border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  .crumbs {
+    display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0;
+    font-size: 14px; flex-wrap: wrap;
+  }
+  .crumbs .crumb {
+    color: var(--muted); cursor: pointer; padding: 4px 6px; border-radius: 6px;
+    white-space: nowrap;
+  }
+  .crumbs .crumb:hover { background: var(--row-hover); color: var(--text); }
+  .crumbs .crumb.current { color: var(--text); font-weight: 500; }
+  .crumbs .sep { color: var(--border-strong); }
+
+  .content {
+    flex: 1; overflow: auto; padding: 20px 24px 80px;
+    position: relative;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    position: relative;
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    background: var(--surface); cursor: pointer;
+    transition: border-color .12s, background .12s;
+  }
+  .card:hover { border-color: var(--border-strong); background: var(--surface); }
+  .card.selected { background: var(--row-selected); border-color: var(--accent); }
+  .card .icon {
+    font-size: 32px; line-height: 1; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card .name {
+    font-size: 14px; word-break: break-word; line-height: 1.3;
+  }
+  .card .meta {
+    font-size: 12px; color: var(--muted); margin-top: 4px;
+  }
+  .card .menu-btn {
+    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+    border-radius: 6px; border: 0; background: transparent; color: var(--muted);
+    opacity: 0; transition: opacity .12s;
+  }
+  .card:hover .menu-btn, .card.selected .menu-btn { opacity: 1; }
+  .card .menu-btn:hover { background: var(--row-hover); color: var(--text); }
+
+  .empty {
+    padding: 64px 24px; text-align: center; color: var(--muted);
+    border: 2px dashed var(--border); border-radius: 12px;
+    margin-top: 24px;
+  }
+  .empty h3 { color: var(--text); margin: 12px 0 4px; }
+  .empty p { margin: 0 0 16px; }
+
+  .drop-overlay {
+    position: absolute; inset: 12px; border: 3px dashed var(--accent);
+    border-radius: 16px; background: rgba(255, 246, 214, .85);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #846006; pointer-events: none;
+    opacity: 0; transition: opacity .12s;
+  }
+  .drop-overlay.visible { opacity: 1; }
+
+  /* ---------- CONTEXT MENU ---------- */
+  .ctx-menu {
+    position: fixed; z-index: 100; min-width: 180px;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 8px; box-shadow: var(--shadow); padding: 4px;
+  }
+  .ctx-menu .item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  .ctx-menu .item:hover { background: var(--row-hover); }
+  .ctx-menu .item.danger { color: var(--danger); }
+  .ctx-menu .sep { height: 1px; background: var(--border); margin: 4px 6px; }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 24px;
+  }
+  .modal {
+    width: 100%; max-width: 460px; background: var(--surface);
+    border-radius: 12px; box-shadow: var(--shadow); padding: 24px;
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 18px; }
+  .modal p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .modal input, .modal select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+    border-radius: 8px; font: inherit; background: var(--surface);
+  }
+  .modal .row-btns { margin-top: 20px; display: flex; gap: 8px; justify-content: flex-end; }
+  .modal .share-link {
+    display: flex; gap: 8px; margin-top: 12px;
+  }
+  .modal .share-link input { flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
+
+  /* ---------- TOAST ---------- */
+  .toasts {
+    position: fixed; bottom: 24px; right: 24px; z-index: 300;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--text); color: var(--surface); padding: 10px 14px;
+    border-radius: 8px; font-size: 13px; box-shadow: var(--shadow);
+    max-width: 360px;
+  }
+  .toast.error { background: var(--danger); }
+  .toast.success { background: #2d6a3f; }
+
+  /* ---------- PREVIEW MODAL ---------- */
+  .preview-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.85);
+    z-index: 250; display: flex; flex-direction: column;
+  }
+  .preview-head {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+    color: var(--surface);
+  }
+  .preview-head .name { flex: 1; font-weight: 500; }
+  .preview-head button {
+    background: transparent; color: var(--surface); border: 1px solid rgba(255,255,255,.3);
+    padding: 6px 12px; border-radius: 6px; font-size: 13px;
+  }
+  .preview-body {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 0 40px 40px; overflow: auto;
+  }
+  .preview-body img, .preview-body video {
+    max-width: 100%; max-height: 100%; border-radius: 8px;
+  }
+  .preview-body pre {
+    background: var(--surface); color: var(--text); padding: 24px;
+    border-radius: 8px; max-width: 80ch; max-height: 100%; overflow: auto;
+    font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap;
+  }
+  .preview-body iframe { width: 90vw; height: 80vh; border: 0; border-radius: 8px; background: var(--surface); }
+
+  /* ---------- SHARE VIEW ---------- */
+  .share-page {
+    min-height: 100vh; padding: 40px 24px;
+  }
+  .share-page .container {
+    max-width: 880px; margin: 0 auto;
+  }
+  .share-page header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .share-page header .brand { font-size: 20px; }
+  .share-page header .ghost {
+    color: var(--muted); font-size: 13px;
+  }
+  .share-page .share-banner {
+    background: var(--accent-soft); border: 1px solid #f3deaa;
+    padding: 14px 18px; border-radius: 12px; margin-bottom: 20px;
+    color: #846006;
+  }
+  .share-page .file-preview-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; text-align: center;
+  }
+  .share-page .file-preview-card .big-icon {
+    font-size: 64px; margin-bottom: 16px;
+  }
+  .share-page .file-preview-card .name {
+    font-size: 20px; margin-bottom: 4px;
+  }
+  .share-page .file-preview-card .meta {
+    color: var(--muted); font-size: 13px; margin-bottom: 24px;
+  }
+
+  @media (max-width: 720px) {
+    .body { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH ROOT -->
+<div id="auth-root" class="hidden">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>🧈 <span>butter<span style="color:var(--accent)">Drive</span></span></h1>
+      <p class="sub">Open-source Drive on Butterbase. Files, folders, share links.</p>
+      <form id="auth-form">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" required autocomplete="email" />
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" required autocomplete="current-password" />
+        <label id="auth-name-label" for="auth-name" class="hidden">Display name (optional)</label>
+        <input id="auth-name" type="text" autocomplete="name" class="hidden" />
+        <div id="auth-error" class="auth-error hidden"></div>
+        <div class="row-btns">
+          <button id="auth-submit" type="submit" class="btn btn-primary">Sign in</button>
+        </div>
+      </form>
+      <div class="auth-toggle">
+        <span id="auth-toggle-text">No account yet?</span>
+        <a id="auth-toggle">Create one</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-root" class="hidden">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">🧈 butter<span class="dot">Drive</span></div>
+      <div class="spacer"></div>
+      <div class="user-chip">
+        <strong id="user-email">—</strong>
+        <button id="logout-btn" title="Sign out">Sign out</button>
+      </div>
+    </div>
+    <div class="body">
+      <aside class="sidebar">
+        <div class="group-label">Drive</div>
+        <div class="nav-item active" data-nav="my">📁 My files</div>
+        <button class="btn" style="width:100%; margin-top:12px;" id="new-folder-btn">＋ New folder</button>
+        <button class="btn btn-primary" style="width:100%; margin-top:8px;" id="upload-btn">↑ Upload</button>
+        <input type="file" id="file-input" multiple class="hidden" />
+        <div class="usage-bar">
+          <div>Storage <span id="usage-text">0 B</span> / 1 GB</div>
+          <div class="bar"><div class="fill" id="usage-fill"></div></div>
+          <div style="margin-top:8px;">Files: <span id="file-count">0</span></div>
+        </div>
+      </aside>
+
+      <section class="main">
+        <div class="toolbar">
+          <div class="crumbs" id="crumbs"></div>
+        </div>
+        <div class="content" id="content"
+             ondragover="event.preventDefault(); this.querySelector('.drop-overlay').classList.add('visible');"
+             ondragleave="this.querySelector('.drop-overlay').classList.remove('visible');"
+             ondrop="onDrop(event)">
+          <div id="grid" class="grid"></div>
+          <div id="empty" class="empty hidden">
+            <div style="font-size:48px;">🧈</div>
+            <h3>This folder is empty</h3>
+            <p>Drop files here or use the Upload button.</p>
+          </div>
+          <div class="drop-overlay">Drop to upload</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE PUBLIC ROOT -->
+<div id="share-root" class="hidden">
+  <div class="share-page">
+    <div class="container">
+      <header>
+        <div class="brand">🧈 butter<span style="color:var(--accent)">Drive</span></div>
+        <div class="ghost">Shared link</div>
+      </header>
+      <div class="share-banner" id="share-banner">Loading shared item…</div>
+      <div id="share-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-host"></div>
+<div id="ctx-host"></div>
+<div id="preview-host"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================================
+ * Config + tiny utilities
+ * ========================================================================= */
+const APP_ID = "app_hwkjn604jr7i";
+const API = "https://api.butterbase.ai/v1/" + APP_ID + "/fn";
+const AUTH = "https://api.butterbase.ai/auth/" + APP_ID;
+
+const $ = (q, root = document) => root.querySelector(q);
+const $$ = (q, root = document) => [...root.querySelectorAll(q)];
+
+const fmtBytes = (n) => {
+  if (!n) return "0 B";
+  const u = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toFixed(n >= 10 || i === 0 ? 0 : 1) + " " + u[i];
+};
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+
+const iconFor = (node) => {
+  if (node.is_folder) return "📁";
+  const m = (node.mime_type || "").toLowerCase();
+  if (m.startsWith("image/")) return "🖼️";
+  if (m.startsWith("video/")) return "🎬";
+  if (m.startsWith("audio/")) return "🎵";
+  if (m === "application/pdf") return "📕";
+  if (m.startsWith("text/")) return "📄";
+  if (m.includes("zip") || m.includes("archive")) return "🗜️";
+  if (m.includes("sheet") || m.includes("excel") || m.includes("csv")) return "📊";
+  if (m.includes("word") || m.includes("document")) return "📝";
+  if (m.includes("presentation") || m.includes("slide")) return "📽️";
+  return "📄";
+};
+
+/* =========================================================================
+ * Toasts
+ * ========================================================================= */
+function toast(msg, kind = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* =========================================================================
+ * Auth — token in localStorage; refresh on 401
+ * ========================================================================= */
+const Auth = {
+  get tokens() {
+    try { return JSON.parse(localStorage.getItem("bd_tokens") || "null"); }
+    catch { return null; }
+  },
+  set tokens(v) {
+    if (v) localStorage.setItem("bd_tokens", JSON.stringify(v));
+    else localStorage.removeItem("bd_tokens");
+  },
+  async signup(email, password, display_name) {
+    const r = await fetch(`${AUTH}/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, display_name }),
+    });
+    if (!r.ok) throw new Error((await r.json()).message || "signup failed");
+    return r.json();
+  },
+  async login(email, password) {
+    const r = await fetch(`${AUTH}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!r.ok) throw new Error((await r.json()).message || "login failed");
+    const t = await r.json();
+    this.tokens = t;
+    return t;
+  },
+  async refresh() {
+    const t = this.tokens;
+    if (!t?.refresh_token) return null;
+    const r = await fetch(`${AUTH}/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: t.refresh_token }),
+    });
+    if (!r.ok) { this.tokens = null; return null; }
+    const fresh = await r.json();
+    this.tokens = fresh;
+    return fresh;
+  },
+  async logout() {
+    const t = this.tokens;
+    if (t?.access_token) {
+      try { await fetch(`${AUTH}/logout`, { method: "POST", headers: { Authorization: `Bearer ${t.access_token}` } }); } catch {}
+    }
+    this.tokens = null;
+  },
+};
+
+async function apiFetch(path, options = {}) {
+  const t = Auth.tokens;
+  const headers = { ...(options.headers || {}) };
+  if (t?.access_token) headers.Authorization = `Bearer ${t.access_token}`;
+  if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  let r = await fetch(API + path, { ...options, headers });
+  if (r.status === 401 && t?.refresh_token) {
+    const fresh = await Auth.refresh();
+    if (fresh) {
+      headers.Authorization = `Bearer ${fresh.access_token}`;
+      r = await fetch(API + path, { ...options, headers });
+    }
+  }
+  return r;
+}
+async function apiJson(path, options) {
+  const r = await apiFetch(path, options);
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error((data && data.error) || `HTTP ${r.status}`);
+  return data;
+}
+
+/* =========================================================================
+ * Auth screen
+ * ========================================================================= */
+let authMode = "login"; // or 'signup'
+
+function showAuth() {
+  $("#app-root").classList.add("hidden");
+  $("#share-root").classList.add("hidden");
+  $("#auth-root").classList.remove("hidden");
+}
+function setAuthMode(m) {
+  authMode = m;
+  $("#auth-submit").textContent = m === "signup" ? "Create account" : "Sign in";
+  $("#auth-toggle-text").textContent = m === "signup" ? "Already have an account?" : "No account yet?";
+  $("#auth-toggle").textContent = m === "signup" ? "Sign in" : "Create one";
+  $("#auth-name").classList.toggle("hidden", m !== "signup");
+  $("#auth-name-label").classList.toggle("hidden", m !== "signup");
+  $("#auth-password").autocomplete = m === "signup" ? "new-password" : "current-password";
+}
+
+$("#auth-toggle").addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "login" : "signup");
+  $("#auth-error").classList.add("hidden");
+});
+
+$("#auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#auth-error").classList.add("hidden");
+  const email = $("#auth-email").value.trim();
+  const password = $("#auth-password").value;
+  const name = $("#auth-name").value.trim();
+  try {
+    if (authMode === "signup") {
+      await Auth.signup(email, password, name || undefined);
+      await Auth.login(email, password);
+    } else {
+      await Auth.login(email, password);
+    }
+    boot();
+  } catch (err) {
+    $("#auth-error").textContent = err.message || "Something went wrong.";
+    $("#auth-error").classList.remove("hidden");
+  }
+});
+
+$("#logout-btn").addEventListener("click", async () => {
+  await Auth.logout();
+  showAuth();
+});
+
+/* =========================================================================
+ * Drive state + render
+ * ========================================================================= */
+const State = {
+  currentParent: null,   // null = root
+  nodes: [],
+  breadcrumbs: [],
+  user: null,
+  selection: new Set(),
+};
+
+async function refreshMe() {
+  try {
+    const { user, usage } = await apiJson("/me");
+    // ctx.user only carries id — fetch email/display_name from the auth /me
+    // endpoint, which has the rest of the profile.
+    let profile = user;
+    try {
+      const t = Auth.tokens;
+      const r = await fetch(`${AUTH}/me`, { headers: { Authorization: `Bearer ${t.access_token}` } });
+      if (r.ok) profile = await r.json();
+    } catch {}
+    State.user = profile;
+    $("#user-email").textContent = profile.email || profile.display_name || profile.id;
+    $("#usage-text").textContent = fmtBytes(Number(usage.total_bytes));
+    $("#file-count").textContent = usage.file_count;
+    const pct = Math.min(100, (Number(usage.total_bytes) / (1024 ** 3)) * 100);
+    $("#usage-fill").style.width = pct.toFixed(1) + "%";
+  } catch (e) {
+    Auth.tokens = null;
+    showAuth();
+  }
+}
+
+async function loadFolder(parentId) {
+  State.currentParent = parentId || null;
+  State.selection.clear();
+  const qs = parentId ? "?parent_id=" + encodeURIComponent(parentId) : "";
+  const { nodes, breadcrumbs } = await apiJson("/nodes-list" + qs);
+  State.nodes = nodes;
+  State.breadcrumbs = breadcrumbs;
+  renderCrumbs();
+  renderGrid();
+  await refreshMe();
+}
+
+function renderCrumbs() {
+  const root = { id: null, name: "My files" };
+  const all = [root, ...State.breadcrumbs];
+  const html = all.map((c, i) => {
+    const last = i === all.length - 1;
+    const cls = "crumb" + (last ? " current" : "");
+    const label = escapeHtml(c.name);
+    return `<span class="${cls}" data-id="${c.id || ""}">${label}</span>` +
+      (last ? "" : `<span class="sep">›</span>`);
+  }).join("");
+  $("#crumbs").innerHTML = html;
+  $$(".crumb", $("#crumbs")).forEach((el) => {
+    el.addEventListener("click", () => navigate(el.dataset.id || null));
+  });
+}
+
+function renderGrid() {
+  const grid = $("#grid");
+  const empty = $("#empty");
+  if (State.nodes.length === 0) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  grid.innerHTML = State.nodes.map((n) => {
+    const sub = n.is_folder ? "Folder" : fmtBytes(Number(n.size_bytes || 0));
+    return `
+      <div class="card" data-id="${n.id}" data-folder="${n.is_folder}">
+        <button class="menu-btn" title="More">⋯</button>
+        <div class="icon">${iconFor(n)}</div>
+        <div class="name">${escapeHtml(n.name)}</div>
+        <div class="meta">${sub}</div>
+      </div>
+    `;
+  }).join("");
+  $$(".card", grid).forEach((card) => {
+    const id = card.dataset.id;
+    const isFolder = card.dataset.folder === "true";
+    const node = State.nodes.find((n) => n.id === id);
+    card.addEventListener("dblclick", () => openNode(node));
+    card.addEventListener("click", (e) => {
+      if (e.target.classList.contains("menu-btn")) return;
+      $$(".card", grid).forEach((c) => c.classList.remove("selected"));
+      card.classList.add("selected");
+      State.selection = new Set([id]);
+    });
+    card.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openCtxMenu(e.clientX, e.clientY, node);
+    });
+    $(".menu-btn", card).addEventListener("click", (e) => {
+      e.stopPropagation();
+      const r = card.getBoundingClientRect();
+      openCtxMenu(r.right - 8, r.top + 28, node);
+    });
+  });
+}
+
+function navigate(parentId) {
+  location.hash = parentId ? `#/folder/${parentId}` : "#/";
+}
+
+async function openNode(node) {
+  if (node.is_folder) {
+    navigate(node.id);
+    return;
+  }
+  // File preview
+  try {
+    const { downloadUrl, filename, mime_type } = await apiJson("/files-download?id=" + encodeURIComponent(node.id));
+    openPreview({ url: downloadUrl, name: filename, mime: mime_type });
+  } catch (e) {
+    toast(e.message, "error");
+  }
+}
+
+/* =========================================================================
+ * Preview modal
+ * ========================================================================= */
+function openPreview({ url, name, mime }) {
+  const host = $("#preview-host");
+  let inner = "";
+  if (!mime) mime = "";
+  if (mime.startsWith("image/")) {
+    inner = `<img src="${url}" alt="${escapeHtml(name)}" />`;
+  } else if (mime.startsWith("video/")) {
+    inner = `<video src="${url}" controls autoplay></video>`;
+  } else if (mime.startsWith("audio/")) {
+    inner = `<audio src="${url}" controls autoplay></audio>`;
+  } else if (mime === "application/pdf") {
+    inner = `<iframe src="${url}" title="${escapeHtml(name)}"></iframe>`;
+  } else if (mime.startsWith("text/") || /\.(md|txt|json|csv|log|js|ts|html|css|xml|ya?ml)$/i.test(name)) {
+    inner = `<pre id="preview-text">Loading…</pre>`;
+  } else {
+    inner = `<pre>Preview not supported for this file type.\nClick Download to save it.</pre>`;
+  }
+  host.innerHTML = `
+    <div class="preview-backdrop">
+      <div class="preview-head">
+        <span class="name">${escapeHtml(name)}</span>
+        <button id="preview-dl">Download</button>
+        <button id="preview-close">Close</button>
+      </div>
+      <div class="preview-body">${inner}</div>
+    </div>
+  `;
+  if ($("#preview-text", host)) {
+    fetch(url).then((r) => r.text()).then((t) => {
+      $("#preview-text", host).textContent = t.length > 200_000 ? t.slice(0, 200_000) + "\n…(truncated)" : t;
+    }).catch(() => $("#preview-text", host).textContent = "(failed to load text)");
+  }
+  $("#preview-close", host).addEventListener("click", () => host.innerHTML = "");
+  $("#preview-dl", host).addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+  });
+  host.querySelector(".preview-backdrop").addEventListener("click", (e) => {
+    if (e.target === host.querySelector(".preview-backdrop")) host.innerHTML = "";
+  });
+}
+
+/* =========================================================================
+ * Context menu
+ * ========================================================================= */
+function openCtxMenu(x, y, node) {
+  closeCtxMenu();
+  const host = $("#ctx-host");
+  host.innerHTML = `
+    <div class="ctx-menu" style="left:${x}px; top:${y}px;">
+      ${node.is_folder ? "" : `<div class="item" data-act="open">👁  Preview</div>`}
+      <div class="item" data-act="download">${node.is_folder ? "📦  Open" : "↓  Download"}</div>
+      <div class="item" data-act="share">🔗  Share link…</div>
+      <div class="item" data-act="rename">✎  Rename…</div>
+      <div class="sep"></div>
+      <div class="item danger" data-act="delete">🗑  Delete</div>
+    </div>
+  `;
+  $$(".item", host).forEach((el) => {
+    el.addEventListener("click", () => onCtxAction(el.dataset.act, node));
+  });
+  setTimeout(() => document.addEventListener("click", closeCtxMenu, { once: true }), 0);
+}
+function closeCtxMenu() { $("#ctx-host").innerHTML = ""; }
+
+async function onCtxAction(act, node) {
+  closeCtxMenu();
+  if (act === "open" || (act === "download" && !node.is_folder)) {
+    if (act === "open") return openNode(node);
+    try {
+      const { downloadUrl, filename } = await apiJson("/files-download?id=" + encodeURIComponent(node.id));
+      const a = document.createElement("a");
+      a.href = downloadUrl; a.download = filename; a.click();
+    } catch (e) { toast(e.message, "error"); }
+    return;
+  }
+  if (act === "download" && node.is_folder) {
+    navigate(node.id); return;
+  }
+  if (act === "rename") return promptRename(node);
+  if (act === "share") return promptShare(node);
+  if (act === "delete") return confirmDelete(node);
+}
+
+/* =========================================================================
+ * Modals: new folder, rename, share, delete
+ * ========================================================================= */
+function showModal(html) {
+  $("#modal-host").innerHTML = `<div class="modal-backdrop"><div class="modal">${html}</div></div>`;
+  $("#modal-host .modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.classList.contains("modal-backdrop")) closeModal();
+  });
+}
+function closeModal() { $("#modal-host").innerHTML = ""; }
+
+$("#new-folder-btn").addEventListener("click", () => {
+  showModal(`
+    <h2>New folder</h2>
+    <input id="m-name" placeholder="Folder name" />
+    <div class="row-btns">
+      <button class="btn" id="m-cancel">Cancel</button>
+      <button class="btn btn-primary" id="m-ok">Create</button>
+    </div>
+  `);
+  $("#m-name").focus();
+  $("#m-cancel").addEventListener("click", closeModal);
+  $("#m-ok").addEventListener("click", async () => {
+    const name = $("#m-name").value.trim();
+    if (!name) return;
+    try {
+      await apiJson("/nodes-create-folder", {
+        method: "POST",
+        body: JSON.stringify({ parent_id: State.currentParent, name }),
+      });
+      closeModal();
+      await loadFolder(State.currentParent);
+      toast("Folder created", "success");
+    } catch (e) { toast(e.message, "error"); }
+  });
+  $("#m-name").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#m-ok").click(); });
+});
+
+function promptRename(node) {
+  showModal(`
+    <h2>Rename</h2>
+    <input id="m-name" />
+    <div class="row-btns">
+      <button class="btn" id="m-cancel">Cancel</button>
+      <button class="btn btn-primary" id="m-ok">Rename</button>
+    </div>
+  `);
+  $("#m-name").value = node.name;
+  $("#m-name").focus();
+  $("#m-name").select();
+  $("#m-cancel").addEventListener("click", closeModal);
+  $("#m-ok").addEventListener("click", async () => {
+    const name = $("#m-name").value.trim();
+    if (!name) return;
+    try {
+      await apiJson("/nodes-rename", {
+        method: "POST",
+        body: JSON.stringify({ id: node.id, name }),
+      });
+      closeModal();
+      await loadFolder(State.currentParent);
+      toast("Renamed", "success");
+    } catch (e) { toast(e.message, "error"); }
+  });
+  $("#m-name").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#m-ok").click(); });
+}
+
+function confirmDelete(node) {
+  showModal(`
+    <h2>Delete ${escapeHtml(node.name)}?</h2>
+    <p>${node.is_folder ? "This folder and everything inside it will be permanently deleted." : "This file will be permanently deleted."}</p>
+    <div class="row-btns">
+      <button class="btn" id="m-cancel">Cancel</button>
+      <button class="btn btn-danger" id="m-ok">Delete</button>
+    </div>
+  `);
+  $("#m-cancel").addEventListener("click", closeModal);
+  $("#m-ok").addEventListener("click", async () => {
+    try {
+      await apiJson("/nodes-delete", { method: "POST", body: JSON.stringify({ id: node.id }) });
+      closeModal();
+      await loadFolder(State.currentParent);
+      toast("Deleted", "success");
+    } catch (e) { toast(e.message, "error"); }
+  });
+}
+
+function promptShare(node) {
+  showModal(`
+    <h2>Share link</h2>
+    <p>Anyone with this link can ${node.is_folder ? "browse the folder and download files inside it" : "download this file"}.</p>
+    <label style="font-size:12px; color:var(--muted);">Expires in</label>
+    <select id="m-expires">
+      <option value="0">Never</option>
+      <option value="3600">1 hour</option>
+      <option value="86400">1 day</option>
+      <option value="604800">7 days</option>
+      <option value="2592000">30 days</option>
+    </select>
+    <div class="row-btns">
+      <button class="btn" id="m-cancel">Cancel</button>
+      <button class="btn btn-primary" id="m-ok">Create link</button>
+    </div>
+    <div id="m-result"></div>
+  `);
+  $("#m-cancel").addEventListener("click", closeModal);
+  $("#m-ok").addEventListener("click", async () => {
+    const expiresIn = Number($("#m-expires").value);
+    try {
+      const r = await apiJson("/shares-create", {
+        method: "POST",
+        body: JSON.stringify({
+          node_id: node.id,
+          expires_in: expiresIn > 0 ? expiresIn : undefined,
+        }),
+      });
+      const url = `${location.origin}${location.pathname}#/s/${r.share.token}`;
+      $("#m-result").innerHTML = `
+        <div class="share-link">
+          <input readonly value="${url}" />
+          <button class="btn btn-primary" id="m-copy">Copy</button>
+        </div>
+        <p style="margin-top:8px;">${r.share.expires_at ? "Expires " + new Date(r.share.expires_at).toLocaleString() : "Never expires."}</p>
+      `;
+      $("#m-copy").addEventListener("click", () => {
+        navigator.clipboard.writeText(url);
+        toast("Copied to clipboard", "success");
+      });
+    } catch (e) { toast(e.message, "error"); }
+  });
+}
+
+/* =========================================================================
+ * Uploads
+ * ========================================================================= */
+$("#upload-btn").addEventListener("click", () => $("#file-input").click());
+$("#file-input").addEventListener("change", (e) => uploadFiles([...e.target.files]));
+
+async function onDrop(e) {
+  e.preventDefault();
+  $(".drop-overlay").classList.remove("visible");
+  const files = [...(e.dataTransfer?.files || [])];
+  if (files.length) uploadFiles(files);
+}
+
+async function uploadFiles(files) {
+  for (const f of files) {
+    if (f.size > 10 * 1024 * 1024) {
+      toast(`${f.name}: exceeds 10 MB limit`, "error");
+      continue;
+    }
+    try {
+      const { uploadUrl } = await apiJson("/files-presign-upload", {
+        method: "POST",
+        body: JSON.stringify({
+          parent_id: State.currentParent,
+          name: f.name,
+          mime_type: f.type || "application/octet-stream",
+          size_bytes: f.size,
+        }),
+      });
+      const put = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": f.type || "application/octet-stream" },
+        body: f,
+      });
+      if (!put.ok) throw new Error(`upload failed (${put.status})`);
+      toast(`Uploaded ${f.name}`, "success");
+    } catch (e) {
+      toast(`${f.name}: ${e.message}`, "error");
+    }
+  }
+  await loadFolder(State.currentParent);
+}
+
+/* =========================================================================
+ * Share view (public)
+ * ========================================================================= */
+async function showShare(token) {
+  $("#auth-root").classList.add("hidden");
+  $("#app-root").classList.add("hidden");
+  $("#share-root").classList.remove("hidden");
+  const body = $("#share-body");
+  const banner = $("#share-banner");
+  body.innerHTML = "";
+  banner.textContent = "Loading shared item…";
+  try {
+    const url = new URL(location.href);
+    const folderId = url.hash.split("?")[1] ? new URLSearchParams(url.hash.split("?")[1]).get("p") : null;
+    const qs = folderId ? `&parent_id=${encodeURIComponent(folderId)}` : "";
+    const r = await fetch(`${API}/shares-resolve?token=${encodeURIComponent(token)}${qs}`);
+    if (!r.ok) {
+      banner.textContent = (await r.json()).error || "This link is invalid or expired.";
+      return;
+    }
+    const d = await r.json();
+    banner.textContent = `Shared: ${d.root_name}`;
+    if (d.type === "file") {
+      renderShareFile(token, d);
+    } else {
+      renderShareFolder(token, d);
+    }
+  } catch (e) {
+    banner.textContent = "Failed to load shared item.";
+  }
+}
+
+function renderShareFile(token, d) {
+  const body = $("#share-body");
+  body.innerHTML = `
+    <div class="file-preview-card">
+      <div class="big-icon">${iconFor({ is_folder: false, mime_type: d.file.mime_type })}</div>
+      <div class="name">${escapeHtml(d.file.name)}</div>
+      <div class="meta">${fmtBytes(Number(d.file.size_bytes))} · ${escapeHtml(d.file.mime_type || "file")}</div>
+      <button class="btn btn-primary" id="share-dl">Download</button>
+    </div>
+  `;
+  $("#share-dl").addEventListener("click", async () => {
+    try {
+      const r = await fetch(`${API}/shares-download?token=${encodeURIComponent(token)}&id=${encodeURIComponent(d.file.id)}`);
+      if (!r.ok) throw new Error("download failed");
+      const { downloadUrl, filename } = await r.json();
+      const a = document.createElement("a");
+      a.href = downloadUrl; a.download = filename; a.click();
+    } catch (e) { toast(e.message, "error"); }
+  });
+}
+
+function renderShareFolder(token, d) {
+  const body = $("#share-body");
+  const crumbsHtml = [{ id: d.root_id, name: d.root_name }, ...d.breadcrumbs].map((c, i, all) => {
+    const last = i === all.length - 1;
+    return `<span class="crumb${last ? " current" : ""}" data-id="${c.id}">${escapeHtml(c.name)}</span>${last ? "" : `<span class="sep">›</span>`}`;
+  }).join("");
+  body.innerHTML = `
+    <div class="toolbar" style="border-radius:12px 12px 0 0; border:1px solid var(--border); border-bottom:0;">
+      <div class="crumbs">${crumbsHtml}</div>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:0 0 12px 12px; padding:16px;">
+      <div class="grid" id="share-grid"></div>
+    </div>
+  `;
+  $$(".crumb", body).forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.id;
+      location.hash = id === d.root_id ? `#/s/${token}` : `#/s/${token}?p=${id}`;
+    });
+  });
+  const grid = $("#share-grid");
+  if (d.items.length === 0) {
+    grid.innerHTML = `<p style="color:var(--muted); padding:24px;">Empty folder.</p>`;
+    return;
+  }
+  grid.innerHTML = d.items.map((n) => `
+    <div class="card" data-id="${n.id}" data-folder="${n.is_folder}">
+      <div class="icon">${iconFor(n)}</div>
+      <div class="name">${escapeHtml(n.name)}</div>
+      <div class="meta">${n.is_folder ? "Folder" : fmtBytes(Number(n.size_bytes || 0))}</div>
+    </div>
+  `).join("");
+  $$(".card", grid).forEach((card) => {
+    const id = card.dataset.id;
+    const isFolder = card.dataset.folder === "true";
+    card.addEventListener("click", async () => {
+      if (isFolder) { location.hash = `#/s/${token}?p=${id}`; return; }
+      try {
+        const r = await fetch(`${API}/shares-download?token=${encodeURIComponent(token)}&id=${encodeURIComponent(id)}`);
+        if (!r.ok) throw new Error("download failed");
+        const { downloadUrl, filename, mime_type } = await r.json();
+        openPreview({ url: downloadUrl, name: filename, mime: mime_type });
+      } catch (e) { toast(e.message, "error"); }
+    });
+  });
+}
+
+/* =========================================================================
+ * Router + boot
+ * ========================================================================= */
+async function boot() {
+  const h = location.hash || "#/";
+  const shareMatch = h.match(/^#\/s\/([A-Za-z0-9_-]+)/);
+  if (shareMatch) {
+    return showShare(shareMatch[1]);
+  }
+  // Authed routes
+  if (!Auth.tokens?.access_token) {
+    showAuth();
+    return;
+  }
+  $("#auth-root").classList.add("hidden");
+  $("#share-root").classList.add("hidden");
+  $("#app-root").classList.remove("hidden");
+  const folderMatch = h.match(/^#\/folder\/([A-Za-z0-9-]+)/);
+  await loadFolder(folderMatch ? folderMatch[1] : null);
+}
+
+window.addEventListener("hashchange", boot);
+setAuthMode("login");
+boot();
+</script>
+
+</body>
+</html>

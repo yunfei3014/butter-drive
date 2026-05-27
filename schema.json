@@ -1,0 +1,37 @@
+{
+  "tables": {
+    "nodes": {
+      "columns": {
+        "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+        "owner_id": { "type": "uuid", "nullable": false },
+        "parent_id": { "type": "uuid", "references": { "table": "nodes", "column": "id", "onDelete": "CASCADE" } },
+        "name": { "type": "text", "nullable": false },
+        "is_folder": { "type": "boolean", "nullable": false, "default": "false" },
+        "mime_type": { "type": "text" },
+        "size_bytes": { "type": "bigint", "default": "0" },
+        "storage_object_id": { "type": "uuid" },
+        "created_at": { "type": "timestamptz", "default": "now()" },
+        "updated_at": { "type": "timestamptz", "default": "now()" }
+      },
+      "indexes": {
+        "nodes_owner_parent_idx": { "columns": ["owner_id", "parent_id"] },
+        "nodes_owner_idx": { "columns": ["owner_id"] }
+      }
+    },
+    "shares": {
+      "columns": {
+        "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+        "node_id": { "type": "uuid", "nullable": false, "references": { "table": "nodes", "column": "id", "onDelete": "CASCADE" } },
+        "token": { "type": "text", "nullable": false, "unique": true },
+        "permission": { "type": "text", "nullable": false, "default": "'read'" },
+        "expires_at": { "type": "timestamptz" },
+        "created_by": { "type": "uuid", "nullable": false },
+        "created_at": { "type": "timestamptz", "default": "now()" }
+      },
+      "indexes": {
+        "shares_token_idx": { "columns": ["token"] },
+        "shares_node_idx": { "columns": ["node_id"] }
+      }
+    }
+  }
+}
