@@ -1,0 +1,98 @@
+{
+  "name": "Drive",
+  "slug": "drive",
+  "tagline": "Open-source Drive on Butterbase — files, folders, public share links",
+  "category": "storage",
+  "description": "An open-source Google Drive clone: files, folders, drag-drop upload, in-browser preview (images / video / audio / PDF / text), public share links with optional expiry, email + password auth. Clean-room rebuild of the Drive concept, MIT-licensed.",
+  "live_demo": "https://butter-drive.butterbase.dev",
+  "schema_file": "schema.json",
+  "frontend_zip": "frontend.zip",
+  "default_app_name": "my-drive",
+  "frontend_template_vars": ["__BB_APP_ID__"],
+  "cors_origins": ["http://localhost:5173", "http://localhost:3000"],
+  "functions": [
+    {
+      "file": "functions/me.js",
+      "name": "me",
+      "trigger": { "type": "http", "config": { "method": "GET", "auth": "required" } },
+      "description": "Profile + storage usage tally for the authenticated user."
+    },
+    {
+      "file": "functions/nodes-list.js",
+      "name": "nodes-list",
+      "trigger": { "type": "http", "config": { "method": "GET", "auth": "required" } },
+      "description": "List children of a folder, with breadcrumbs."
+    },
+    {
+      "file": "functions/nodes-create-folder.js",
+      "name": "nodes-create-folder",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Create a folder under an optional parent."
+    },
+    {
+      "file": "functions/nodes-rename.js",
+      "name": "nodes-rename",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Rename an owned node."
+    },
+    {
+      "file": "functions/nodes-move.js",
+      "name": "nodes-move",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Move a node to a new parent. Rejects cycles."
+    },
+    {
+      "file": "functions/nodes-delete.js",
+      "name": "nodes-delete",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Delete a node and its subtree; frees storage objects."
+    },
+    {
+      "file": "functions/files-presign-upload.js",
+      "name": "files-presign-upload",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Presign a storage upload URL and insert a placeholder node row."
+    },
+    {
+      "file": "functions/files-download.js",
+      "name": "files-download",
+      "trigger": { "type": "http", "config": { "method": "GET", "auth": "required" } },
+      "description": "Presigned download URL for an owned file node."
+    },
+    {
+      "file": "functions/shares-create.js",
+      "name": "shares-create",
+      "trigger": { "type": "http", "config": { "method": "POST", "auth": "required" } },
+      "description": "Create a public read-only share link with optional expiry."
+    },
+    {
+      "file": "functions/shares-resolve.js",
+      "name": "shares-resolve",
+      "trigger": { "type": "http", "config": { "method": "GET", "auth": "none" } },
+      "description": "Public: resolve a share token; browse a shared folder one level at a time."
+    },
+    {
+      "file": "functions/shares-download.js",
+      "name": "shares-download",
+      "trigger": { "type": "http", "config": { "method": "GET", "auth": "none" } },
+      "description": "Public: presigned download URL for a file inside a shared subtree."
+    }
+  ],
+  "_files_index": {
+    "README.md": "505daf9e-8f8c-4c26-95e7-8234f3935733",
+    "schema.json": "35ed814a-d891-4330-ab91-f059d8fa3686",
+    "index.html": "dfa2c724-5092-4bb5-ae0b-14a6f8151a7c",
+    "frontend.zip": "5bdb3e0d-bb8a-4bf9-ac44-3db00e37b0a1",
+    "functions/me.js": "e8ee611b-e908-4384-8ecf-9ab123e7c678",
+    "functions/nodes-list.js": "4852fda3-7109-4111-9bf1-15d29c70b6a3",
+    "functions/nodes-create-folder.js": "b05bd80d-c968-408b-91b8-8bd0720fec42",
+    "functions/nodes-rename.js": "49d30bfe-b681-415c-9bb5-554263ab5863",
+    "functions/nodes-move.js": "6302fa63-ffeb-4a9e-8396-1597ab93fe60",
+    "functions/nodes-delete.js": "585a8efc-aacd-461e-868e-1a1c23da2a68",
+    "functions/files-presign-upload.js": "7865f486-be80-42b8-9176-ef5dd0f331c1",
+    "functions/files-download.js": "d22fb68e-dcee-44be-a29c-dae9386c46af",
+    "functions/shares-create.js": "45a7ff7d-155b-4fe9-9bb4-54d880d91a9d",
+    "functions/shares-resolve.js": "433e3adf-ea9d-4715-ad1e-41f69041b938",
+    "functions/shares-download.js": "f9fba457-41f6-43c5-8b38-b703af697210"
+  }
+}

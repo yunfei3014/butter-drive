@@ -410,7 +410,10 @@
 /* =========================================================================
  * Config + tiny utilities
  * ========================================================================= */
-const APP_ID = "app_hwkjn604jr7i";
+// Recipe ships with this placeholder. The clone flow rewrites it to the new
+// app's id at upload time. If you self-host outside the recipe flow, replace
+// it by hand with your Butterbase app id (e.g. "app_abc123def456").
+const APP_ID = "__BB_APP_ID__";
 const API = "https://api.butterbase.ai/v1/" + APP_ID + "/fn";
 const AUTH = "https://api.butterbase.ai/auth/" + APP_ID;
 
